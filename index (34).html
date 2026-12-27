@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Cooking Fever 🍔 Cute Restaurant</title>
+<style>
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;overflow:hidden;height:100vh;width:100vw;position:fixed;inset:0;
+    background:#ffd9ec;font-family:"Baloo 2","Comic Sans MS",Trebuchet MS,system-ui,sans-serif;user-select:none;}
+  #gameCanvas{width:100vw!important;height:100vh!important;display:block!important;object-fit:contain!important;
+    max-width:100vw!important;max-height:100vh!important;touch-action:none;}
+  .screen{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;padding:0;overflow:hidden;
+    background:linear-gradient(170deg,#ff8fc4 0%,#ff6fb0 35%,#ffb84d 100%);}
+  .login-container{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+    width:90%;max-width:350px;max-height:98vh;z-index:1000;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;}
+  .hidden{display:none!important;}
+  .logo{margin:0;text-align:center;}
+  .logo h1{margin:0;font-size:min(10vw,5.2vh,46px);font-weight:900;color:#fff;letter-spacing:2px;line-height:1.05;
+    text-shadow:0 5px 0 #e0397f,0 9px 18px rgba(0,0,0,.28);transform:rotate(-3deg);}
+  .logo h2{margin:1px 0 0;font-size:min(5vw,2.6vh,22px);color:#ffe85c;font-weight:900;line-height:1.1;
+    text-shadow:0 3px 0 #d9612a;transform:rotate(-2deg);}
+  .pan{font-size:min(14vw,7vh,64px);animation:bob 1.6s ease-in-out infinite;display:inline-block;line-height:1;}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-12px) rotate(6deg)}}
+  .card{width:100%;max-width:350px;background:rgba(255,255,255,.93);border-radius:20px;padding:min(2vh,14px) 14px;
+    margin-top:min(1.6vh,12px);box-shadow:0 6px 0 rgba(198,45,112,.45);border:3px solid #fff;}
+  .card h3{margin:0 0 4px;color:#e0397f;font-size:min(4.4vw,2.1vh,18px);font-weight:900;text-align:center;}
+  .card p{margin:3px 0;color:#5a3550;font-size:min(3.8vw,1.85vh,15px);line-height:1.3;font-weight:700;text-align:center;}
+  .levels{display:flex;gap:8px;justify-content:center;margin-top:6px;flex-wrap:nowrap;}
+  .lvl{flex:1 1 0;min-width:0;background:#fff;border:3px solid #ffc0dd;border-radius:16px;
+    padding:min(1.1vh,8px) 3px;text-align:center;cursor:pointer;transition:.15s;box-shadow:0 4px 0 #ffb0d3;}
+  .lvl .n{font-size:min(5.5vw,2.6vh,22px);font-weight:900;color:#ff5fa8;line-height:1.1;}
+  .lvl .d{font-size:min(2.7vw,1.35vh,11px);color:#8a6b80;font-weight:800;line-height:1.2;}
+  .lvl.sel{background:#fff3b0;border-color:#ffb300;box-shadow:0 4px 0 #e59400;transform:translateY(-2px);}
+  .btn{display:block;width:100%;max-width:330px;margin:min(1.8vh,14px) auto 0;padding:min(2vh,14px) 10px;border:none;border-radius:999px;
+    font-size:min(6vw,2.9vh,24px);font-weight:900;color:#fff;background:linear-gradient(#ffd24d,#ff9c1a);
+    box-shadow:0 7px 0 #d97706,0 10px 20px rgba(0,0,0,.2);cursor:pointer;letter-spacing:1px;
+    font-family:inherit;text-shadow:0 2px 0 rgba(0,0,0,.18);}
+  .btn:active{transform:translateY(5px);box-shadow:0 2px 0 #d97706;}
+  .btn.pink{background:linear-gradient(#ff7ab8,#f0348c);box-shadow:0 7px 0 #b81f68,0 10px 20px rgba(0,0,0,.2);}
+  .btn.green{background:linear-gradient(#7ae08a,#27b14b);box-shadow:0 7px 0 #1b8038,0 10px 20px rgba(0,0,0,.2);}
+  .row{display:flex;gap:10px;width:100%;max-width:340px;}
+  .row .btn{margin-top:min(1.4vh,10px);font-size:min(4.6vw,2.3vh,19px);padding:min(1.8vh,13px) 6px;}
+  #endScreen{background:linear-gradient(170deg,#7be0ff 0%,#ff8fc4 60%,#ffd24d 100%);justify-content:center;}
+  .stars{font-size:min(14vw,8vh,64px);letter-spacing:6px;margin:4px 0;line-height:1.1;}
+  .star{display:inline-block;color:#d9d9d9;text-shadow:0 3px 0 rgba(0,0,0,.18);transform:scale(.8);}
+  .star.on{color:#FFD700;text-shadow:0 0 14px #ffe766,0 3px 0 #d99b00;transform:scale(1.1);animation:pop .45s ease-out both;}
+  @keyframes pop{0%{transform:scale(0) rotate(-90deg)}70%{transform:scale(1.4)}100%{transform:scale(1.1)}}
+  .tip{color:#fff;font-weight:800;margin-top:min(1.4vh,10px);text-align:center;
+    text-shadow:0 2px 4px rgba(0,0,0,.25);font-size:min(3.4vw,1.6vh,13px);}
+  .foodrow{text-align:center;font-size:min(6vw,3vh,24px);letter-spacing:4px;margin:2px 0;}
+  @media (max-height:520px){ .hideShort{display:none!important;} .pan{display:none;} }
+  /* ---- graphics notice: shown instead of a dead error screen ---- */
+  .gfxNotice{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;
+    padding:14px;background:rgba(58,16,42,.74);}
+  .gfxNotice .box{width:100%;max-width:360px;max-height:94vh;overflow:auto;background:#fff;
+    border:3px solid #ffd0e6;border-radius:20px;padding:14px;box-shadow:0 8px 0 rgba(198,45,112,.45);text-align:center;}
+  .gfxNotice h2{margin:0 0 6px;font-size:min(5.2vw,2.4vh,20px);color:#e0397f;font-weight:900;line-height:1.15;}
+  .gfxNotice p{margin:6px 0;font-size:min(3.6vw,1.75vh,14px);line-height:1.35;color:#5a3550;font-weight:700;}
+  .gfxNotice pre{margin:8px 0;padding:8px 10px;background:#fff4fa;border:2px dashed #ffc0dd;border-radius:12px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;line-height:1.45;font-weight:700;
+    color:#7a5b78;text-align:left;white-space:pre-wrap;word-break:break-word;
+    user-select:text;-webkit-user-select:text;}
+  .gfxNotice .gbtns{display:flex;gap:8px;margin-top:8px;}
+  .gfxNotice .gbtn{flex:1 1 0;padding:10px 6px;border:none;border-radius:999px;
+    font-family:inherit;font-size:min(4vw,1.95vh,15px);font-weight:900;color:#fff;
+    background:linear-gradient(#ffd24d,#ff9c1a);box-shadow:0 5px 0 #d97706;cursor:pointer;letter-spacing:.4px;}
+  .gfxNotice .gbtn:active{transform:translateY(4px);box-shadow:0 1px 0 #d97706;}
+  .gfxNotice .gbtn.alt{background:linear-gradient(#ff7ab8,#f0348c);box-shadow:0 5px 0 #b81f68;}
+  .gfxNotice .gbtn.alt:active{box-shadow:0 1px 0 #b81f68;}
+</style>
+</head>
+<body>
+<canvas id="gameCanvas"></canvas>
+
+<!-- START -->
+<div class="screen" id="startScreen">
+ <div class="login-container">
+  <div class="logo">
+    <div class="pan">🍳</div>
+    <h1>COOKING</h1>
+    <h2>★ FEVER ★</h2>
+  </div>
+  <div class="card">
+    <h3>🎮 HOW TO PLAY</h3>
+    <p>Customer order dekho, Tap karke cook karo, Jaldi serve karo!</p>
+    <div class="foodrow">🍔 🍕 🍟 🥤 🍰</div>
+    <p class="hideShort" style="font-size:min(3.2vw,1.55vh,13px);color:#8a6b80">Station tap = cook · Ready food tray me · Customer pe tap = serve!</p>
+  </div>
+  <div class="card">
+    <h3>🏆 SELECT LEVEL</h3>
+    <div class="levels" id="levelBox"></div>
+  </div>
+  <button class="btn" id="playBtn">▶ PLAY</button>
+  <button class="btn pink" id="soundBtn" style="max-width:190px;font-size:min(4.2vw,2vh,16px);padding:min(1.4vh,10px)">🔊 SOUND: ON</button>
+  <div class="tip hideShort">Tip: 3 angry customers = Game Over 😿</div>
+ </div>
+</div>
+
+<!-- END -->
+<div class="screen hidden" id="endScreen">
+ <div class="login-container">
+  <h1 id="endTitle" style="margin:0;font-size:min(8.5vw,4.6vh,44px);color:#fff;font-weight:900;text-shadow:0 5px 0 #e0397f;text-align:center;line-height:1.1">LEVEL COMPLETE!</h1>
+  <div class="stars" id="starBox"></div>
+  <div class="card" style="max-width:340px">
+    <p id="endStats">Coins: 0</p>
+    <p id="endMsg" style="color:#e0397f">Shabash chef! 🎉</p>
+  </div>
+  <div class="row" style="justify-content:center">
+    <button class="btn green" id="nextBtn">NEXT ▶</button>
+    <button class="btn pink" id="replayBtn">↻ REPLAY</button>
+  </div>
+  <button class="btn" id="homeBtn" style="max-width:190px;font-size:min(4.2vw,2vh,16px);padding:min(1.4vh,10px)">🏠 HOME</button>
+ </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const cv=document.getElementById('gameCanvas');
+let ctx=null;   /* acquired safely in acquire2D() below - never trust getContext() to return an object */
+let W=360,H=640,DPR=1;
+function resize(){
+  if(!cv||!ctx)return;
+  DPR=Math.min(window.devicePixelRatio||1,2);
+  W=cv.clientWidth||window.innerWidth; H=cv.clientHeight||window.innerHeight;
+  cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  layout();
+}
+window.addEventListener('resize',resize);
+window.addEventListener('orientationchange',()=>setTimeout(resize,250));
+
+/* ---------- AUDIO ---------- */
+let AC=null, soundOn=true;
+function actx(){ if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}} if(AC&&AC.state==='suspended')AC.resume(); return AC; }
+function beep(f,d,type,vol){ if(!soundOn)return; const a=actx(); if(!a)return;
+  const o=a.createOscillator(), g=a.createGain();
+  o.type=type||'sine'; o.frequency.setValueAtTime(f,a.currentTime);
+  g.gain.setValueAtTime(0.0001,a.currentTime);
+  g.gain.exponentialRampToValueAtTime(vol||0.18,a.currentTime+0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001,a.currentTime+(d||0.15));
+  o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime+(d||0.15)+0.03);
+}
+const S={
+  tap:()=>beep(620,0.08,'square',0.12),
+  ding:()=>{beep(880,0.12,'sine',0.16);setTimeout(()=>beep(1320,0.16,'sine',0.14),90);},
+  serve:()=>{beep(520,0.09,'triangle',0.17);setTimeout(()=>beep(780,0.1,'triangle',0.16),80);setTimeout(()=>beep(1040,0.16,'triangle',0.15),160);},
+  coin:()=>{beep(1200,0.07,'square',0.1);setTimeout(()=>beep(1600,0.1,'square',0.09),60);},
+  angry:()=>{beep(220,0.25,'sawtooth',0.14);setTimeout(()=>beep(150,0.3,'sawtooth',0.12),130);},
+  win:()=>{[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,0.22,'triangle',0.16),i*130));},
+  lose:()=>{[440,370,294,220].forEach((f,i)=>setTimeout(()=>beep(f,0.3,'sawtooth',0.14),i*160));},
+  err:()=>beep(180,0.14,'square',0.1)
+};
+
+/* ---------- DATA ---------- */
+const COOK_TIME=1.0, TRAY_MAX=3, COIN_PER_SERVE=10;
+const FOOD={
+  burger:{e:'🍔',n:'Burger',t:COOK_TIME,p:COIN_PER_SERVE,c:'#ffb347'},
+  pizza :{e:'🍕',n:'Pizza', t:COOK_TIME,p:COIN_PER_SERVE,c:'#ff8b5e'},
+  fries :{e:'🍟',n:'Fries', t:COOK_TIME,p:COIN_PER_SERVE,c:'#ffd84d'},
+  cola  :{e:'🥤',n:'Cola',  t:COOK_TIME,p:COIN_PER_SERVE,c:'#9fd8ff'},
+  cake  :{e:'🍰',n:'Cake',  t:COOK_TIME,p:COIN_PER_SERVE,c:'#ffc0dd'}
+};
+const LEVELS=[
+  {name:'Sweet Start', time:70, target:7,  patience:20, items:['burger','fries','cola'],              gap:2.2, maxOrder:1, star:[40,55,70]},
+  {name:'Rush Hour',   time:80, target:10, patience:17, items:['burger','fries','cola','pizza'],      gap:1.8, maxOrder:1, star:[60,80,100]},
+  {name:'Mega Fever',  time:95, target:14, patience:14, items:['burger','fries','cola','pizza','cake'],gap:1.4, maxOrder:1, star:[80,110,140]}
+];
+let curLevel=0, unlocked=1;
+try{ const u=parseInt(localStorage.getItem('cf_unlocked')||'1'); if(u>=1&&u<=3)unlocked=u; }catch(e){}
+
+/* ---------- LAYOUT ---------- */
+const L={};
+function layout(){
+  L.topH=Math.max(54,Math.min(78,H*0.095));
+  L.stH=Math.max(92,Math.min(140,H*0.19));
+  L.stY=H-L.stH-6;
+  L.trayH=Math.max(44,Math.min(64,H*0.085));
+  L.trayY=L.stY-L.trayH-8;
+  L.counterY=L.trayY-10;
+  L.floorY=L.topH+ (L.counterY-L.topH)*0.74;
+  // stations
+  const pad=8, n=4, gap=7;
+  const bw=(W-pad*2-gap*(n-1))/n;
+  L.stations=[];
+  const defs=[{id:'grill',label:'GRILL',items:['burger','pizza'],c:'#ff7b7b',ic:'🔥'},
+              {id:'fryer',label:'FRYER',items:['fries'],c:'#ffc14d',ic:'🍟'},
+              {id:'drink',label:'DRINKS',items:['cola'],c:'#6ec8ff',ic:'🥤'},
+              {id:'cake', label:'CAKE', items:['cake'],c:'#ff9ed2',ic:'🍰'}];
+  for(let i=0;i<n;i++) L.stations.push(Object.assign({x:pad+i*(bw+gap),y:L.stY,w:bw,h:L.stH},defs[i]));
+  // customer slots
+  L.slots=[];
+  const sc=3, sw=Math.min(W/3, 140);
+  for(let i=0;i<sc;i++) L.slots.push({x:W*(i+0.5)/sc, y:L.counterY-18});
+  L.custR=Math.min(sw*0.28, (L.counterY-L.topH)*0.17, 34);
+}
+
+/* ---------- STATE ---------- */
+let G=null;
+function newGame(li){
+  const cfg=LEVELS[li];
+  G={cfg:cfg, li:li, time:cfg.time, coins:0, served:0, angry:0, customers:[], tray:[],
+     spawnT:0.4, cook:{}, running:true, shake:0, pops:[], hearts:[], t:0, result:null, nextId:1};
+  L.stations.forEach(s=>G.cook[s.id]=null);
+}
+function availItems(){ return G.cfg.items; }
+function spawnCustomer(){
+  if(!G.running) return;
+  const free=L.slots.map((s,i)=>i).filter(i=>!G.customers.some(c=>c.slot===i));
+  if(!free.length) return;
+  if(G.served+G.customers.filter(c=>!c.done).length>=G.cfg.target) return;
+  const slot=free[Math.floor(Math.random()*free.length)];
+  const items=availItems();
+  const order=[ items[Math.floor(Math.random()*items.length)] ];
+  G.customers.push({id:G.nextId++, slot:slot, order:order, got:order.map(()=>false),
+    pat:G.cfg.patience, maxPat:G.cfg.patience, state:'in', x:(Math.random()<0.5?-60:W+60), y:0,
+    walk:0, mood:1, done:false, leave:0, hue:Math.floor(Math.random()*360), body:['#ff8fc4','#9ad6ff','#ffd24d','#b6f5b0','#d7b4ff'][Math.floor(Math.random()*5)], bob:Math.random()*6});
+}
+function tryCook(st,item){
+  if(!G.running)return;
+  if(G.cook[st.id]){ S.err(); addPop(st.x+st.w/2, st.y-6,'Busy!','#ff4d6d'); return; }
+  const pending=G.tray.length+L.stations.reduce((n,s)=>n+(G.cook[s.id]?1:0),0);
+  if(pending>=TRAY_MAX){ S.err(); addPop(st.x+st.w/2, st.y-6,'Tray full!','#ff4d6d'); return; }
+  if(G.cfg.items.indexOf(item)<0){ S.err(); return; }
+  G.cook[st.id]={item:item,t:0,dur:COOK_TIME};
+  S.tap();
+}
+function serveCustomer(c){
+  if(c.done||!G.running)return;
+  // find a tray item matching any un-served part of this customer's order
+  let itemIdx=-1, ordIdx=-1;
+  for(let i=0;i<c.order.length;i++){
+    if(c.got[i])continue;
+    const idx=G.tray.indexOf(c.order[i]);
+    if(idx>=0){ itemIdx=idx; ordIdx=i; break; }
+  }
+  if(itemIdx<0) return;            // no matching item -> do nothing
+  G.tray.splice(itemIdx,1);
+  c.got[ordIdx]=true;
+  if(!c.got.every(Boolean)){ S.ding(); return; }
+  // fully served
+  G.coins+=COIN_PER_SERVE; G.served++;
+  c.done=true; c.state='out'; c.happy=1; c.bob=0; c.joy=1;
+  addPop(c.x,c.y-74,'+'+COIN_PER_SERVE+' 🪙','#ffb800');
+  for(let i=0;i<8;i++)G.hearts.push({x:c.x+(Math.random()-0.5)*40,y:c.y-50,vy:-30-Math.random()*40,vx:(Math.random()-.5)*40,l:1,e:Math.random()<.5?'💖':'⭐'});
+  S.serve(); setTimeout(S.coin,120);
+  if(G.served>=G.cfg.target) setTimeout(()=>finish(true),600);
+}
+function addPop(x,y,txt,col){ G.pops.push({x,y,txt,col,l:1}); }
+// Stars by served orders: >=2 -> 1 star, >=4 -> 2 stars, >=6 -> 3 stars
+function starsFor(served){ return served>=6?3:served>=4?2:served>=2?1:0; }
+function finish(win){
+  if(!G.running)return; G.running=false; G.result=win?'win':'lose';
+  const stars=starsFor(G.served);
+  if(win){S.win(); if(G.li+1>=unlocked && G.li<2){unlocked=G.li+2; try{localStorage.setItem('cf_unlocked',unlocked);}catch(e){} buildLevels();}}
+  else S.lose();
+  setTimeout(()=>showEnd(win,stars),900);
+}
+
+/* ---------- UPDATE ---------- */
+function update(dt){
+  if(!G)return;
+  G.t+=dt;
+  if(G.shake>0)G.shake=Math.max(0,G.shake-dt*3);
+  G.pops.forEach(p=>{p.y-=28*dt;p.l-=dt*0.9;});
+  G.pops=G.pops.filter(p=>p.l>0);
+  G.hearts.forEach(h=>{h.x+=h.vx*dt;h.y+=h.vy*dt;h.vy+=60*dt;h.l-=dt*0.8;});
+  G.hearts=G.hearts.filter(h=>h.l>0);
+  if(!G.running){ G.customers.forEach(c=>{ if(c.state==='out'){c.x+= (c.x<W/2?-1:1)*160*dt;} }); return; }
+
+  G.time-=dt;
+  if(G.time<=0){ G.time=0; finish(G.served>=G.cfg.target); return; }
+
+  // cooking
+  for(const st of L.stations){
+    const c=G.cook[st.id];
+    if(!c)continue;
+    c.t+=dt;
+    if(c.t>=c.dur){
+      if(G.tray.length<TRAY_MAX){ G.tray.push(c.item); G.cook[st.id]=null; S.ding();
+        addPop(st.x+st.w/2, st.y-10, 'Ready!', '#2bb673'); }
+      else { c.t=c.dur; }
+    }
+  }
+  // spawn
+  G.spawnT-=dt;
+  if(G.spawnT<=0){ spawnCustomer(); G.spawnT=G.cfg.gap+Math.random()*1.2; }
+
+  // customers
+  for(const c of G.customers){
+    const s=L.slots[c.slot]; c.y=s.y;
+    if(c.state==='in'){
+      const d=s.x-c.x; c.x+=Math.sign(d)*Math.min(Math.abs(d), 300*dt); c.walk+=dt*10;
+      if(Math.abs(s.x-c.x)<1.5){ c.x=s.x; c.state='wait'; }
+    } else if(c.state==='wait'){
+      c.pat-=dt;
+      c.mood=c.pat/c.maxPat;
+      if(c.pat<=0){ c.state='out'; c.done=true; c.mad=true; G.angry++; G.shake=1; S.angry();
+        addPop(c.x,c.y-74,'😡 Gaya!','#ff2d55');
+        if(G.angry>=3){ finish(false); return; } }
+    } else if(c.state==='out'){
+      c.walk+=dt*10; c.x += (c.slot<1.5? -1:1)*260*dt;
+      if(c.x<-90||c.x>W+90) c.gone=true;
+    }
+  }
+  G.customers=G.customers.filter(c=>!c.gone);
+}
+
+/* ---------- DRAW HELPERS ---------- */
+function rr(x,y,w,h,r){ r=Math.min(r,w/2,h/2); ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function txt(t,x,y,size,col,align,weight){ ctx.font=(weight||'900')+' '+size+'px "Baloo 2",Trebuchet MS,sans-serif';
+  ctx.fillStyle=col; ctx.textAlign=align||'center'; ctx.textBaseline='middle'; ctx.fillText(t,x,y); }
+function emo(e,x,y,size){ ctx.font=size+'px serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(e,x,y); }
+
+function drawBG(){
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#ffd9ec'); g.addColorStop(.55,'#ffeef7'); g.addColorStop(1,'#ffe0b8');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  // wall stripes
+  ctx.save(); ctx.globalAlpha=.35;
+  const sw=W/9;
+  for(let i=0;i<10;i+=2){ ctx.fillStyle='#ffc6e2'; ctx.fillRect(i*sw,L.topH,sw,L.floorY-L.topH); }
+  ctx.restore();
+  // floor
+  ctx.fillStyle='#ffe9c9'; ctx.fillRect(0,L.floorY,W,L.counterY-L.floorY+14);
+  ctx.save(); ctx.globalAlpha=.5; ctx.fillStyle='#ffd79b';
+  const ts=Math.max(26,W/12);
+  for(let x=-ts;x<W+ts;x+=ts*2) for(let y=L.floorY;y<L.counterY;y+=ts) ctx.fillRect(x+((Math.floor((y-L.floorY)/ts)%2)?ts:0),y,ts,ts);
+  ctx.restore();
+  // bunting
+  for(let i=0;i<Math.ceil(W/34)+1;i++){
+    const x=i*34, c=['#ff6fb0','#ffd24d','#6ec8ff','#8ae79a'][i%4];
+    ctx.fillStyle=c; ctx.beginPath(); ctx.moveTo(x,L.topH+2); ctx.lineTo(x+34,L.topH+2); ctx.lineTo(x+17,L.topH+22); ctx.closePath(); ctx.fill();
+  }
+  // counter
+  ctx.fillStyle='#c97b4f'; rr(0,L.counterY,W,L.trayY-L.counterY+L.trayH+10,8); ctx.fill();
+  ctx.fillStyle='#e39b67'; ctx.fillRect(0,L.counterY,W,10);
+}
+function drawTop(){
+  ctx.fillStyle='#ff4d9e'; ctx.fillRect(0,0,W,L.topH);
+  ctx.fillStyle='rgba(255,255,255,.22)'; ctx.fillRect(0,0,W,L.topH*0.42);
+  const pad=8, h=L.topH-16, y=8;
+  const bw=(W-pad*2-16)/3;
+  // coins
+  ctx.fillStyle='#fff'; rr(pad,y,bw,h,14); ctx.fill();
+  emo('🪙',pad+bw*0.22,y+h/2,h*0.5);
+  txt(G.coins,pad+bw*0.62,y+h/2+1,Math.min(20,h*0.46),'#e0397f');
+  // timer
+  const tx=pad+bw+8, low=G.time<=10;
+  ctx.fillStyle=low?(Math.floor(G.t*5)%2?'#ffe08a':'#fff'):'#fff'; rr(tx,y,bw,h,14); ctx.fill();
+  emo('⏰',tx+bw*0.22,y+h/2,h*0.46);
+  txt(Math.ceil(G.time)+'s',tx+bw*0.64,y+h/2+1,Math.min(20,h*0.46),low?'#ff2d55':'#3b7dd8');
+  // level + progress
+  const lx=tx+bw+8;
+  ctx.fillStyle='#fff'; rr(lx,y,bw,h,14); ctx.fill();
+  txt('LVL '+(G.li+1),lx+bw/2,y+h*0.32,Math.min(15,h*0.33),'#7a5bff');
+  const pw=bw-20, px=lx+10, py=y+h*0.6;
+  ctx.fillStyle='#eee'; rr(px,py,pw,h*0.24,6); ctx.fill();
+  ctx.fillStyle='#2bb673'; rr(px,py,pw*Math.min(1,G.served/G.cfg.target),h*0.24,6); ctx.fill();
+  txt(G.served+'/'+G.cfg.target,lx+bw/2,py+h*0.12,Math.min(11,h*0.23),'#fff');
+  // angry hearts
+  ctx.textAlign='left';
+  for(let i=0;i<3;i++){ ctx.globalAlpha=i<(3-G.angry)?1:.28; emo('❤️', W-16-i*20, L.topH+16, 16); }
+  ctx.globalAlpha=1;
+}
+function drawCustomer(c){
+  const r=L.custR;
+  const bobY=c.joy? -Math.abs(Math.sin(G.t*11))*r*0.45 : Math.sin(G.t*4+c.bob)*2.5;
+  const x=c.x, y=c.y+bobY;
+  ctx.save();
+  // shadow
+  ctx.fillStyle='rgba(0,0,0,.14)'; ctx.beginPath(); ctx.ellipse(x,c.y+r*1.55,r*0.95,r*0.3,0,0,6.3); ctx.fill();
+  // body
+  ctx.fillStyle=c.body; rr(x-r*0.95,y+r*0.25,r*1.9,r*1.5,r*0.7); ctx.fill();
+  // arms
+  ctx.fillStyle=c.body; ctx.beginPath(); ctx.arc(x-r*1.0,y+r*0.9,r*0.3,0,6.3); ctx.arc(x+r*1.0,y+r*0.9,r*0.3,0,6.3); ctx.fill();
+  // head
+  ctx.fillStyle='#ffe0bd'; ctx.beginPath(); ctx.arc(x,y-r*0.35,r,0,6.3); ctx.fill();
+  // hair
+  ctx.fillStyle='#5b3b2e'; ctx.beginPath(); ctx.arc(x,y-r*0.5,r*1.0,Math.PI,0); ctx.fill();
+  // eyes
+  const mad=c.mood<0.3;
+  ctx.fillStyle='#3a2a33';
+  const ey=y-r*0.38, ex=r*0.36;
+  if(c.done&&!c.mad){ // happy ^^
+    ctx.lineWidth=Math.max(2,r*0.1); ctx.strokeStyle='#3a2a33';
+    [-1,1].forEach(s=>{ctx.beginPath();ctx.arc(x+s*ex,ey,r*0.17,Math.PI*1.1,Math.PI*1.9);ctx.stroke();});
+  } else {
+    [-1,1].forEach(s=>{ctx.beginPath();ctx.arc(x+s*ex,ey,r*0.14,0,6.3);ctx.fill();});
+    if(mad){ ctx.strokeStyle='#3a2a33'; ctx.lineWidth=Math.max(2,r*0.09);
+      [-1,1].forEach(s=>{ctx.beginPath();ctx.moveTo(x+s*ex-s*r*0.2,ey-r*0.3);ctx.lineTo(x+s*ex+s*r*0.18,ey-r*0.15);ctx.stroke();});}
+  }
+  // blush
+  ctx.fillStyle='rgba(255,120,160,.45)';
+  [-1,1].forEach(s=>{ctx.beginPath();ctx.ellipse(x+s*r*0.62,y-r*0.12,r*0.2,r*0.13,0,0,6.3);ctx.fill();});
+  // mouth
+  ctx.strokeStyle='#3a2a33'; ctx.lineWidth=Math.max(2,r*0.09); ctx.beginPath();
+  if(c.done&&!c.mad) ctx.arc(x,y-r*0.05,r*0.3,0.15*Math.PI,0.85*Math.PI);
+  else if(mad) ctx.arc(x,y+r*0.22,r*0.26,1.15*Math.PI,1.85*Math.PI);
+  else ctx.arc(x,y-r*0.02,r*0.22,0.2*Math.PI,0.8*Math.PI);
+  ctx.stroke();
+  ctx.restore();
+
+  if(c.state==='wait'||(c.state==='in')){
+    // order bubble
+    const n=c.order.length, bs=r*1.05, bw=n*bs+18, bh=bs+16;
+    const bx=x-bw/2, by=y-r*1.6-bh;
+    ctx.fillStyle='#fff'; ctx.strokeStyle='#ffb0d3'; ctx.lineWidth=3;
+    rr(bx,by,bw,bh,12); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x-7,by+bh-1); ctx.lineTo(x+7,by+bh-1); ctx.lineTo(x,by+bh+11); ctx.closePath();
+    ctx.fillStyle='#fff'; ctx.fill();
+    for(let i=0;i<n;i++){
+      const ix=bx+9+bs/2+i*bs, iy=by+bh/2-2;
+      ctx.globalAlpha=c.got[i]?0.3:1; emo(FOOD[c.order[i]].e,ix,iy,bs*0.88); ctx.globalAlpha=1;
+      if(c.got[i]){ ctx.strokeStyle='#2bb673'; ctx.lineWidth=3; ctx.beginPath();
+        ctx.moveTo(ix-bs*0.25,iy); ctx.lineTo(ix-bs*0.05,iy+bs*0.2); ctx.lineTo(ix+bs*0.3,iy-bs*0.22); ctx.stroke(); }
+    }
+    // patience bar
+    if(c.state==='wait'){
+      const pw=r*2.1, px=x-pw/2, py=by-11;
+      ctx.fillStyle='rgba(0,0,0,.18)'; rr(px,py,pw,8,4); ctx.fill();
+      const f=Math.max(0,c.pat/c.maxPat);
+      ctx.fillStyle=f>0.5?'#2bb673':f>0.25?'#ffb800':'#ff2d55';
+      rr(px,py,pw*f,8,4); ctx.fill();
+    }
+  }
+}
+function drawTray(){
+  ctx.fillStyle='#8c5a3c'; rr(6,L.trayY,W-12,L.trayH,12); ctx.fill();
+  ctx.fillStyle='#f6e2c8'; rr(10,L.trayY+4,W-20,L.trayH-8,10); ctx.fill();
+  txt('TRAY',22,L.trayY+L.trayH/2,Math.min(12,L.trayH*0.25),'#b89a78','left');
+  const slots=TRAY_MAX, sx=52, avail=W-20-sx-10, sw=avail/slots;
+  for(let i=0;i<slots;i++){
+    const cx=10+sx+sw*(i+0.5), cy=L.trayY+L.trayH/2, r=Math.min(sw*0.42,L.trayH*0.40);
+    ctx.fillStyle='rgba(0,0,0,.05)'; ctx.beginPath(); ctx.arc(cx,cy,r,0,6.3); ctx.fill();
+    ctx.strokeStyle='#e3cdb0'; ctx.lineWidth=2; ctx.setLineDash([5,5]);
+    ctx.beginPath(); ctx.arc(cx,cy,r,0,6.3); ctx.stroke(); ctx.setLineDash([]);
+    if(G.tray[i]){
+      ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(cx,cy,r*0.96,0,6.3); ctx.fill();
+      ctx.strokeStyle='#ffb0d3'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(cx,cy,r*0.96,0,6.3); ctx.stroke();
+      emo(FOOD[G.tray[i]].e,cx,cy+1,r*1.3);
+    }
+  }
+}
+function drawStations(){
+  for(const st of L.stations){
+    const c=G.cook[st.id];
+    ctx.fillStyle='rgba(0,0,0,.12)'; rr(st.x+3,st.y+5,st.w,st.h,16); ctx.fill();
+    ctx.fillStyle='#fff'; rr(st.x,st.y,st.w,st.h,16); ctx.fill();
+    ctx.fillStyle=st.c; rr(st.x,st.y,st.w,st.h*0.3,16); ctx.fill();
+    ctx.fillStyle=st.c; ctx.fillRect(st.x,st.y+st.h*0.22,st.w,st.h*0.1);
+    txt(st.label,st.x+st.w/2,st.y+st.h*0.16,Math.min(13,st.w*0.17),'#fff');
+    const bodyY=st.y+st.h*0.32, bodyH=st.h*0.68;
+    if(c){
+      const p=Math.min(1,c.t/c.dur);
+      ctx.save(); ctx.globalAlpha=.9;
+      emo(FOOD[c.item].e, st.x+st.w/2, bodyY+bodyH*0.38, Math.min(st.w*0.46,bodyH*0.5));
+      ctx.restore();
+      // steam
+      for(let i=0;i<3;i++){ const a=(G.t*1.6+i*0.4)%1;
+        ctx.globalAlpha=(1-a)*0.5; ctx.fillStyle='#bbb'; ctx.beginPath();
+        ctx.arc(st.x+st.w/2+(i-1)*st.w*0.16, bodyY+bodyH*0.3-a*bodyH*0.3, 4+a*4,0,6.3); ctx.fill(); }
+      ctx.globalAlpha=1;
+      const bx=st.x+8, by=st.y+st.h-16, bw=st.w-16;
+      ctx.fillStyle='#eee'; rr(bx,by,bw,9,5); ctx.fill();
+      ctx.fillStyle='#ff9c1a'; rr(bx,by,bw*p,9,5); ctx.fill();
+    } else {
+      if(st.items.length>1){
+        const hw=st.w/2;
+        st.items.forEach((it,i)=>{
+          const ok=G.cfg.items.indexOf(it)>=0;
+          ctx.globalAlpha=ok?1:0.25;
+          ctx.fillStyle=i?'#fff3e0':'#fff7f0'; rr(st.x+4+i*hw,bodyY+4,hw-8,bodyH-14,10); ctx.fill();
+          emo(FOOD[it].e, st.x+4+i*hw+(hw-8)/2, bodyY+4+(bodyH-14)/2, Math.min(hw*0.72,bodyH*0.46));
+          ctx.globalAlpha=1;
+        });
+      } else {
+        emo(st.items[0]?FOOD[st.items[0]].e:st.ic, st.x+st.w/2, bodyY+bodyH*0.42, Math.min(st.w*0.5,bodyH*0.58));
+      }
+      txt('TAP',st.x+st.w/2,st.y+st.h-13,Math.min(12,st.w*0.16),'#c9a8bb');
+    }
+  }
+}
+function draw(){
+  ctx.save();
+  if(G&&G.shake>0){ const s=G.shake*5; ctx.translate((Math.random()-.5)*s,(Math.random()-.5)*s); }
+  drawBG();
+  if(G){
+    G.customers.slice().sort((a,b)=>a.y-b.y).forEach(drawCustomer);
+    drawTray(); drawStations(); drawTop();
+    G.pops.forEach(p=>{ ctx.globalAlpha=Math.max(0,p.l);
+      ctx.lineWidth=4; ctx.strokeStyle='#fff'; ctx.font='900 17px "Baloo 2",Trebuchet MS,sans-serif';
+      ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.strokeText(p.txt,p.x,p.y);
+      ctx.fillStyle=p.col; ctx.fillText(p.txt,p.x,p.y); ctx.globalAlpha=1; });
+    G.hearts.forEach(h=>{ ctx.globalAlpha=Math.max(0,h.l); emo(h.e,h.x,h.y,16); ctx.globalAlpha=1; });
+    if(!G.running&&G.result){
+      ctx.fillStyle='rgba(0,0,0,.35)'; ctx.fillRect(0,0,W,H);
+      txt(G.result==='win'?'YUMMY! 🎉':'OH NO! 😿',W/2,H/2,Math.min(44,W*0.11),'#fff');
+    }
+  }
+  ctx.restore();
+}
+
+/* ---------- GRAPHICS CAPABILITY GUARD ---------- */
+/* The game renders with the 2D Canvas API. WebGL1/WebGL2 are probed read-only so we can
+   report *why* 3D/graphics init fails instead of dying on an error screen, and so the game
+   keeps running on machines where WebGL is blocked, blacklisted or software-rasterised.   */
+const DIAG={renderer:'2D Canvas',ctx2d:false,webgl2:false,webgl1:false,
+            gpu:'unavailable',gpuVendor:'unavailable',softwareGpu:false,contextLost:false,notes:[]};
+let booted=false, loopStarted=false, frameErrs=0, ctxLost=false;
+
+function probeWebGL(){
+  const out={webgl2:false,webgl1:false,renderer:'unavailable',vendor:'unavailable',software:false};
+  let gl=null;
+  try{
+    const c=document.createElement('canvas'); c.width=1; c.height=1;
+    try{ gl=c.getContext('webgl2',{failIfMajorPerformanceCaveat:false}); }
+    catch(e){ DIAG.notes.push('webgl2 threw: '+(e&&e.message)); }
+    if(gl){ out.webgl2=true; }
+    else{
+      try{ gl=c.getContext('webgl',{failIfMajorPerformanceCaveat:false})||c.getContext('experimental-webgl'); }
+      catch(e){ DIAG.notes.push('webgl1 threw: '+(e&&e.message)); }
+      if(gl){ out.webgl1=true; }
+    }
+    if(gl){
+      try{ out.vendor=String(gl.getParameter(gl.VENDOR)||out.vendor); out.renderer=String(gl.getParameter(gl.RENDERER)||out.renderer); }catch(e){ DIAG.notes.push('webgl params threw: '+(e&&e.message)); }
+      const dbg=gl.getExtension('WEBGL_debug_renderer_info');
+      if(dbg){ try{
+        out.vendor=String(gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL)||out.vendor);
+        out.renderer=String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)||out.renderer);
+      }catch(e){} }
+      out.software=/swiftshader|llvmpipe|softwarerasterizer|software rasterizer|basic render|microsoft basic|mesa offscreen/i.test(out.vendor+' '+out.renderer);
+      const lose=gl.getExtension('WEBGL_lose_context');
+      if(lose){ try{ lose.loseContext(); }catch(e){} }   /* free the probe context again */
+    }
+  }catch(e){ DIAG.notes.push('webgl probe failed: '+(e&&e.message)); }
+  return out;
+}
+function acquire2D(){
+  if(ctx) return ctx;
+  if(!cv) return null;
+  const attempts=[{alpha:false},{alpha:true},null];
+  for(let i=0;i<attempts.length;i++){
+    const o=attempts[i];
+    try{
+      const c=o?cv.getContext('2d',o):cv.getContext('2d');
+      if(c){ ctx=c; DIAG.ctx2d=true; return ctx; }
+      DIAG.notes.push('2d getContext('+(o?JSON.stringify(o):'default')+') returned null');
+    }catch(e){ DIAG.notes.push('2d getContext('+(o?JSON.stringify(o):'default')+') threw: '+(e&&e.message)); }
+  }
+  return null;
+}
+function hwHint(){
+  const ua=(navigator.userAgent||'');
+  if(/Firefox|FxiOS/i.test(ua)) return 'Firefox: Settings > General > Performance > untick "Use recommended performance settings" > tick "Use hardware acceleration when available", then restart the browser.';
+  if(/Edg\//i.test(ua)) return 'Edge: Settings > System and performance > turn on "Use graphics acceleration when available", then relaunch. Check edge://gpu for details.';
+  if(/Chrome|Chromium|CriOS/i.test(ua)) return 'Chrome: Settings > System > turn on "Use graphics acceleration when available", then relaunch. Check chrome://gpu for details.';
+  if(/Safari/i.test(ua)) return 'Safari: enable Settings > Advanced > "Show features for web developers", then check Develop > Experimental Features (WebGL) and turn off Low Power Mode.';
+  return 'Turn on hardware/graphics acceleration in your browser settings, then relaunch the browser.';
+}
+function diagText(reason){
+  const L=[];
+  L.push('reason      : '+reason);
+  L.push('renderer    : '+DIAG.renderer);
+  L.push('2D context  : '+(DIAG.ctx2d?'ok':'FAILED'));
+  L.push('WebGL2      : '+(DIAG.webgl2?'ok':'not available'));
+  L.push('WebGL1      : '+(DIAG.webgl1?'ok':'not available'));
+  L.push('GPU         : '+DIAG.gpu);
+  L.push('GPU vendor  : '+DIAG.gpuVendor);
+  L.push('software GPU: '+(DIAG.softwareGpu?'yes (slow / driver blocklisted)':'no'));
+  L.push('doc mode    : '+(DIAG.quirks?'quirks (doctype missing at byte 0 - check the deployed file!)':'standards'));
+  L.push('canvas size : '+(cv?(cv.width+'x'+cv.height+' px buffer'):'element missing'));
+  if(DIAG.notes.length) L.push('notes       : '+DIAG.notes.slice(-4).join(' | '));
+  return L.join('\n');
+}
+function hideGfxNotice(){
+  const n=document.getElementById('gfxNotice');
+  if(n&&n.parentNode) n.parentNode.removeChild(n);
+}
+function showGfxNotice(reason,err){
+  if(!document.body) return;
+  const msg={
+    'no-2d-context':'Your browser refused to create the Canvas 2D drawing context, so the game cannot draw. This is almost always a hardware-acceleration or GPU-driver problem - the game itself is fine.',
+    'canvas-missing':'The <canvas id="gameCanvas"> element is missing from the page, so there is nothing to draw on. The deployed index.html looks incomplete or corrupted.',
+    'render-error':'Drawing stopped after a rendering error. You can retry without reloading - your unlocked levels are saved.',
+    'context-lost':'The browser recycled the drawing surface (usually a GPU reset or too many background tabs). The game will continue by itself as soon as the surface comes back.',
+    'webgl-blocked':'WebGL is not available in this browser, but this game does not need it - it draws with 2D Canvas, so you can keep playing.'
+  }[reason]||'Graphics initialisation failed.';
+  hideGfxNotice();
+  const wrap=document.createElement('div');
+  wrap.className='gfxNotice'; wrap.id='gfxNotice';
+  const box=document.createElement('div'); box.className='box';
+  const h=document.createElement('h2');
+  h.textContent = reason==='context-lost' ? 'GRAPHICS PAUSED' : 'GRAPHICS NOT AVAILABLE';
+  const p=document.createElement('p'); p.textContent=msg;
+  box.appendChild(h); box.appendChild(p);
+  if(err&&err.message){ const pe=document.createElement('p'); pe.style.color='#e0397f'; pe.textContent='Details: '+err.message; box.appendChild(pe); }
+  const pre=document.createElement('pre'); pre.id='gfxDiag'; pre.textContent=diagText(reason);
+  box.appendChild(pre);
+  const tip=document.createElement('p'); tip.style.fontSize='min(3.2vw,1.55vh,12px)'; tip.textContent=hwHint();
+  box.appendChild(tip);
+  const btns=document.createElement('div'); btns.className='gbtns';
+  const bRetry=document.createElement('button'); bRetry.className='gbtn'; bRetry.textContent='↻ RETRY';
+  bRetry.onclick=function(){ DIAG.notes.length=0; if(boot()){ hideGfxNotice(); } };
+  const bReload=document.createElement('button'); bReload.className='gbtn alt'; bReload.textContent='RELOAD';
+  bReload.onclick=function(){ try{ location.reload(); }catch(e){} };
+  btns.appendChild(bRetry); btns.appendChild(bReload);
+  box.appendChild(btns);
+  if(reason==='webgl-blocked'){
+    const bCont=document.createElement('div'); bCont.className='gbtns';
+    const bGo=document.createElement('button'); bGo.className='gbtn'; bGo.textContent='CONTINUE IN 2D';
+    bGo.onclick=hideGfxNotice; bCont.appendChild(bGo); box.appendChild(bCont);
+  }
+  wrap.appendChild(box);
+  wrap.addEventListener('pointerdown',function(e){ e.stopPropagation(); },false);
+  document.body.appendChild(wrap);
+  try{ console.warn('[CookingFever] graphics notice:',reason+'\n'+diagText(reason)); }catch(e){}
+}
+function boot(){
+  const gl=probeWebGL();
+  DIAG.webgl2=gl.webgl2; DIAG.webgl1=gl.webgl1;
+  DIAG.gpu=gl.renderer; DIAG.gpuVendor=gl.vendor; DIAG.softwareGpu=gl.software;
+  DIAG.quirks=((document.compatMode||'').toLowerCase()==='backcompat');
+  window.CF_GRAPHICS=DIAG;   /* inspectable from devtools / bug reports */
+  if(!cv){ showGfxNotice('canvas-missing'); return false; }
+  if(!acquire2D()){ DIAG.renderer='none'; showGfxNotice('no-2d-context'); return false; }
+  if(!gl.webgl2&&!gl.webgl1){ DIAG.notes.push('no WebGL backend - 2D Canvas path only (game unaffected)'); }
+  booted=true; frameErrs=0; ctxLost=false;
+  resize();
+  if(!loopStarted){ loopStarted=true; last=performance.now(); requestAnimationFrame(loop); }
+  try{ console.info('[CookingFever] graphics ready:',{renderer:DIAG.renderer,webgl2:DIAG.webgl2,webgl1:DIAG.webgl1,gpu:DIAG.gpu}); }catch(e){}
+  return true;
+}
+
+/* ---------- LOOP ---------- */
+let last=performance.now(), acc=0;
+function loop(now){
+  try{
+    if(ctxLost){ requestAnimationFrame(loop); return; }
+    let dt=(now-last)/1000; last=now;
+    if(dt>0.1)dt=0.1;
+    if(G) update(dt);
+    draw();
+    frameErrs=0;
+  }catch(err){
+    frameErrs++;
+    if(frameErrs<=3){ try{ console.error('[CookingFever] frame error:',err); }catch(e){} }
+    if(frameErrs===3) showGfxNotice('render-error',err);
+  }
+  requestAnimationFrame(loop);
+}
+
+/* ---------- INPUT ---------- */
+function pt(e){
+  const r=cv.getBoundingClientRect();
+  const s=e.touches&&e.touches[0]?e.touches[0]:e;
+  return {x:(s.clientX-r.left)*(W/r.width), y:(s.clientY-r.top)*(H/r.height)};
+}
+function handle(p){
+  if(!G||!G.running)return;
+  actx();
+  // stations
+  for(const st of L.stations){
+    if(p.x>=st.x&&p.x<=st.x+st.w&&p.y>=st.y&&p.y<=st.y+st.h){
+      if(st.items.length>1){ const i=(p.x<st.x+st.w/2)?0:1; tryCook(st,st.items[i]); }
+      else tryCook(st,st.items[0]);
+      return;
+    }
+  }
+  // customers (tap on customer or bubble)
+  let best=null,bd=1e9;
+  for(const c of G.customers){
+    if(c.done||c.state==='out')continue;
+    const dx=p.x-c.x, dy=p.y-(c.y-L.custR*1.4);
+    const d=Math.hypot(dx,dy*0.8);
+    if(d<L.custR*2.6&&d<bd){bd=d;best=c;}
+  }
+  if(best){ serveCustomer(best); return; }
+}
+if(cv){
+  cv.addEventListener('pointerdown',e=>{e.preventDefault(); handle(pt(e));},{passive:false});
+  cv.addEventListener('touchstart',e=>{e.preventDefault();},{passive:false});
+}
+document.addEventListener('gesturestart',e=>e.preventDefault());
+// hard-lock page scrolling (mobile rubber-band / pull-to-refresh)
+document.addEventListener('touchmove',e=>{e.preventDefault();},{passive:false});
+window.addEventListener('scroll',()=>window.scrollTo(0,0),{passive:true});
+
+/* ---------- UI ---------- */
+const startScreen=document.getElementById('startScreen'), endScreen=document.getElementById('endScreen');
+const levelBox=document.getElementById('levelBox');
+function buildLevels(){
+  levelBox.innerHTML='';
+  LEVELS.forEach((l,i)=>{
+    const d=document.createElement('div');
+    const lock=i+1>unlocked;
+    d.className='lvl'+(i===curLevel?' sel':'');
+    d.innerHTML='<div class="n">'+(lock?'🔒':i+1)+'</div><div class="d">'+l.name+'<br>'+l.target+' orders · '+l.time+'s</div>';
+    d.onclick=()=>{ if(lock){S.err();return;} curLevel=i; buildLevels(); S.tap(); };
+    levelBox.appendChild(d);
+  });
+}
+buildLevels();
+function startGame(i){
+  if(!booted&&!boot()) return;      /* open the diagnostics notice instead of a black screen */
+  curLevel=Math.max(0,Math.min(2,i));
+  actx(); newGame(curLevel);
+  startScreen.classList.add('hidden'); endScreen.classList.add('hidden');
+  last=performance.now();
+}
+function showEnd(win,stars){
+  document.getElementById('endTitle').textContent=win?'LEVEL COMPLETE!':'GAME OVER!';
+  const sb=document.getElementById('starBox'); sb.innerHTML='';
+  for(let i=0;i<3;i++){ const s=document.createElement('span');
+    s.className='star'+(i<stars?' on':''); s.textContent='★'; s.style.animationDelay=(i*0.22)+'s'; sb.appendChild(s); }
+  document.getElementById('endStats').innerHTML='🪙 Coins: <b>'+G.coins+'</b> &nbsp;·&nbsp; 🍽 Served: <b>'+G.served+'/'+G.cfg.target+'</b> &nbsp;·&nbsp; 😡 '+G.angry;
+  document.getElementById('endMsg').textContent = win? (stars===3?'Perfect chef! Full fever! 🔥':stars===2?'Bahut badhiya! Aur tez! ⚡':'Pass! Thoda jaldi serve karo 🙂')
+                                                     : 'Customers naraz ho gaye... phir try karo! 💪';
+  const nb=document.getElementById('nextBtn');
+  nb.style.display=(win&&curLevel<2)?'block':'none';
+  endScreen.classList.remove('hidden');
+}
+document.getElementById('playBtn').onclick=()=>{S.tap();startGame(curLevel);};
+document.getElementById('replayBtn').onclick=()=>{S.tap();startGame(curLevel);};
+document.getElementById('nextBtn').onclick=()=>{S.tap();startGame(Math.min(2,curLevel+1));};
+document.getElementById('homeBtn').onclick=()=>{S.tap();G=null;endScreen.classList.add('hidden');startScreen.classList.remove('hidden');buildLevels();};
+const sbn=document.getElementById('soundBtn');
+sbn.onclick=()=>{ soundOn=!soundOn; sbn.textContent=soundOn?'🔊 SOUND: ON':'🔇 SOUND: OFF'; if(soundOn)S.tap(); };
+
+if(cv){
+  cv.addEventListener('contextlost',function(e){ if(e&&e.preventDefault)e.preventDefault();
+    ctxLost=true; DIAG.contextLost=true;
+    try{ console.warn('[CookingFever] canvas context lost'); }catch(x){}
+    showGfxNotice('context-lost');
+  },false);
+  cv.addEventListener('contextrestored',function(){
+    ctxLost=false; DIAG.contextLost=false; ctx=null; booted=false; frameErrs=0;
+    try{ console.info('[CookingFever] canvas context restored'); }catch(x){}
+    boot();
+  },false);
+}
+boot();
+})();
+</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a7093eeb3db5e481',t:'MTc5ODM4NDE2MA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a7093eeb3db5e481',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
